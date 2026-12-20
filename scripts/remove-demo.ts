@@ -155,7 +155,7 @@ edit('public/llms.txt', [
 ]);
 
 edit('README.md', [
-  [/### Demo Credentials\n[\s\S]*?(?=### Docker)/, ''],
+  [/### Demo Credentials\n[\s\S]*?(?=<details>\n<summary><b>Docker)/, ''],
   [
     /<div align="center">\n {2}<table>[\s\S]*?<\/table>\n<\/div>\n\n<br\/>\n\n/,
     '',

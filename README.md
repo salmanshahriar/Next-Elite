@@ -71,7 +71,30 @@ Set environment variables from `.env.example` in Vercel project settings.
 
 <br/>
 
+## 📈 Lighthouse Report
+
+<div align="center">
+  <img src="./public/Next-Elite-LightHouse.webp" alt="Lighthouse test results" width="600" />
+</div>
+
+<br/>
+
+## 📦 Bundle Size
+
+First-load JS with Brotli (gzip in brackets), including ~112 KB br of Next.js + React. Enforced by `npm run size`; inspect with `npm run analyze`.
+
+| Page         | Size (after `npm run demo:remove`) |
+| ------------ | ---------------------------------- |
+| `/`          | 168 KB br (194 KB gz)              |
+| `/login`     | 184 KB br (211 KB gz)              |
+| `/dashboard` | 187 KB br (216 KB gz)              |
+
+<br/>
+
 ## 💻 Tech Stack + Details
+
+<details>
+<summary><b>View the full tech stack</b></summary>
 
 ### Frameworks & Core
 
@@ -114,25 +137,7 @@ Set environment variables from `.env.example` in Vercel project settings.
 - **Testing Suite** - Unit/component testing with Vitest and React Testing Library, and E2E testing with Playwright.
 - **Git Hook Automation** - Lefthook pre-commit hooks (oxlint + oxfmt), Commitlint for conventional commits, and a pre-push hook that runs `npm run check`.
 
-<br/>
-
-## 📈 Lighthouse Report
-
-<div align="center">
-  <img src="./public/Next-Elite-LightHouse.webp" alt="Lighthouse test results" width="600" />
-</div>
-
-<br/>
-
-## 📦 Bundle Size
-
-First-load JS with Brotli (gzip in brackets), including ~112 KB br of Next.js + React. Enforced by `npm run size`; inspect with `npm run analyze`.
-
-| Page         | Size (after `npm run demo:remove`) |
-| ------------ | ---------------------------------- |
-| `/`          | 168 KB br (194 KB gz)              |
-| `/login`     | 184 KB br (211 KB gz)              |
-| `/dashboard` | 187 KB br (216 KB gz)              |
+</details>
 
 <br/>
 
@@ -174,9 +179,6 @@ When `NEXT_PUBLIC_DEMO_MODE=true`, the login screen includes a quick-fill panel 
 | User  | `user@test.com`  | `12345678` |
 | Admin | `admin@test.com` | `12345678` |
 
-> [!NOTE]
-> Keep `NEXT_PUBLIC_DEMO_MODE=false` for production (that is already the `.env.example` default).
-
 ### Removing the Demo Code
 
 All demo code (landing page, `/ui-components` showcase, promo logos, demo accounts) lives in `src/_demo(DELETE)/`. When you're ready to build your own app, run:
@@ -186,7 +188,8 @@ npm run demo:remove
 npm run check
 ```
 
-### Docker & Production Containerization
+<details>
+<summary><b>Docker & Production Containerization</b></summary>
 
 The production setup uses a multi-stage **Google Distroless** base image (`gcr.io/distroless/nodejs22-debian12`) for maximum security, zero unnecessary OS packages, and minimal image size.
 
@@ -216,6 +219,8 @@ docker buildx build --platform linux/amd64,linux/arm64 -t next-elite .
 #### Dokploy Deployment
 
 This template is ready for [Dokploy](https://dokploy.com).
+
+</details>
 
 <br/>
 
@@ -264,7 +269,8 @@ No database in the frontend, no client session polling, and a per-page JS budget
 
 Every variable is documented in [`.env.example`](.env.example) and validated by `src/libs/env.ts` (T3 Env).
 
-### Site & SEO configuration
+<details>
+<summary><b>Site & SEO configuration</b></summary>
 
 [`src/features/site/site.config.json`](src/features/site/site.config.json) is the central place for SEO metadata, dynamic sitemaps, localized routes, and PWA manifest:
 
@@ -277,6 +283,8 @@ Every variable is documented in [`.env.example`](.env.example) and validated by 
   "description": "Frontend-first Next.js 16.5 + React 19 boilerplate with i18n, RBAC and BetterAuth."
 }
 ```
+
+</details>
 
 <details>
 <summary><b>Adding a Language</b></summary>
