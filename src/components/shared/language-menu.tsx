@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Icon } from '@/components/icons/app-icons';
+import { CheckIcon } from '@phosphor-icons/react';
 import {
   siteConfig,
   supportedLocales,
@@ -36,7 +36,7 @@ const LanguageMenu = ({ trigger }: { trigger: ReactElement }) => {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu defaultOpen>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -59,7 +59,7 @@ const LanguageMenu = ({ trigger }: { trigger: ReactElement }) => {
             >
               <span className="flex-1">{localeLabels[loc]}</span>
               {isActive ? (
-                <Icon name="check" className="size-4 shrink-0" aria-hidden />
+                <CheckIcon className="size-4 shrink-0" aria-hidden />
               ) : null}
             </DropdownMenuItem>
           );

@@ -133,14 +133,15 @@ Date picker pattern:
 
 - `layout/app-shell`, `layout/admin-sidebar`, `layout/user-sidebar`, `layout/topbar`, `layout/header`, `layout/app-brand`, `ui/sidebar`
 - `shared/theme-toggle`, `shared/language-switcher`, `shared/user-dropdown`, `shared/logo`, `shared/top-loader`, `shared/document-title`
+- Menus, dialogs, tooltips and the mobile sidebar in the app chrome load on demand through `useLazyMenu` / `useLazyComponent` (`@/hooks/use-lazy-component`). Keep new ones that way: render the trigger normally and don't import `ui/dropdown-menu`, `ui/dialog`, `ui/sheet` or `ui/tooltip` directly in the chrome. See `shared/user-dropdown`.
 - To add a sidebar link, add an entry to the `NavItem[]` array in the relevant sidebar, with `id`, `label: t('navigation.<key>')`, `href`, `icon: IconName` and `permission`. Don't hand-write menu JSX.
 
 ### Icons
 
 - Use `@phosphor-icons/react` only, and always the `*Icon` names (`CalendarIcon`, not `Calendar`).
 - Files **without** `'use client'` import from `@phosphor-icons/react/ssr`.
-- Navigation icons go through the registry in `icons/app-icons.tsx` (`<Icon name="dashboard" />`). Add new nav icons to `Icons` there.
-- Brand or custom SVGs go in `components/icons/` and get exported from `icons/index.ts`.
+- Sidebar navigation icons go through the registry in `icons/app-icons.tsx` (`<Icon name="dashboard" />`). Add new sidebar icons to `Icons` there. Everywhere else, import the icon directly: the whole registry ships with any file that uses `<Icon>`.
+- Brand or custom SVGs go in `components/icons/<name>-icon.tsx`. Import them from their own file; a shared index file would ship every icon with every page.
 
 ### Helpers
 
@@ -346,7 +347,7 @@ Oxfmt handles it: single quotes, semicolons, trailing commas, 80-column width, s
 
 - **Server data:** only on public pages, fetched in the Server Component when the data is needed for first paint or SEO.
 - **Client data** (all protected pages): use TanStack Query (`useQuery` / `useMutation`). The client is provided by `QueryProvider` in `(protected)/layout.tsx` with defaults from `libs/query-client.ts`; public and auth pages don't load it. If a public page ever needs client data, wrap just that part in `QueryProvider`. Don't add another fetching library or a global store unless the user agrees.
-- **Forms:** use react-hook-form + `zodResolver`. Put the schema in `src/features/<feature>/schemas/<name>.ts` and export `xSchema` plus `type XInput = z.infer<...>`. Wire fields with `Label` + `Input` + `InputError`, or with the `ui/form` primitives. Always associate errors (`aria-describedby` + `InputError id`), mark `required` when the field is required, and submit with `<Button type="submit" loading={form.formState.isSubmitting}>`. Copy `components/auth/login-form.tsx`.
+- **Forms:** use react-hook-form with zod. Put the schema in `src/features/<feature>/schemas/<name>.ts` and export `xSchema`, `type XInput = z.infer<...>` and `xResolver = zodResolver(xSchema)`. In the form, load it with `lazyResolver` (`src/libs/lazy-resolver.ts`) and import only the type, so zod stays out of the initial JS; show a message when `errors.root` is set. Wire fields with `Label` + `Input` + `InputError`, or with the `ui/form` primitives. Always associate errors (`aria-describedby` + `InputError id`), mark `required` when the field is required, and submit with `<Button type="submit" loading={form.formState.isSubmitting}>`. Copy `components/auth/login-form.tsx`.
 - **Feature logic** (hooks, schemas, server helpers, types for one domain) goes in `src/features/<feature>/` using the same subfolders `auth` uses (`hooks/`, `lib/`, `schemas/`, `server/`, `types.ts`). Create only the subfolders you actually need.
 - **i18n:** user-facing text goes through `next-intl`. Add every new key to **all six** files in `messages/` (`en`, `bn`, `ar`, `fr`, `es`, `zh`). Keys are type-checked from `en.json`. Reuse `common.*` keys (`save`, `cancel`, `delete`, `search`, `noData`, ...) before adding new ones. Add nav labels under `navigation.*` so breadcrumbs pick them up.
 - **Env vars:** declare them in `src/libs/env.ts` (T3 Env) and document them in `.env.example`. Never read `process.env` directly in components.

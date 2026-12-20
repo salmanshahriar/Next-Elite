@@ -8,23 +8,24 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import type { TooltipContent } from '@/components/ui/tooltip';
 import { useIsRtl } from '@/features/i18n/use-is-rtl';
+import { useLazyComponent } from '@/hooks/use-lazy-component';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/libs/utils';
 import { useTranslations } from 'next-intl';
+
+const loadSheet = async () =>
+  (await import('@/components/ui/sidebar-sheet')).SidebarSheet;
+const loadTooltip = async () =>
+  (await import('@/components/ui/sidebar-tooltip')).SidebarTooltip;
+
+type LoadedTooltip = React.ComponentType<
+  React.ComponentProps<Awaited<ReturnType<typeof loadTooltip>>>
+>;
+
+const SidebarTooltipContext = React.createContext<LoadedTooltip | null>(null);
 
 const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_ICON = '4rem';
@@ -153,6 +154,24 @@ export function SidebarProvider({
 
   const state = open ? 'expanded' : 'collapsed';
 
+  const { Component: LoadedSidebarTooltip, show: showTooltip } =
+    useLazyComponent(loadTooltip);
+  const needsTooltip = state === 'collapsed' && !isMobile;
+
+  // Adding tooltips re-creates the menu buttons, so wait while one has focus.
+  React.useEffect(() => {
+    if (!needsTooltip) return;
+    const showWhenUnfocused = () => {
+      const { activeElement } = document;
+      if (!activeElement?.closest('[data-sidebar="menu-button"]')) {
+        showTooltip();
+      }
+    };
+    showWhenUnfocused();
+    document.addEventListener('focusin', showWhenUnfocused);
+    return () => document.removeEventListener('focusin', showWhenUnfocused);
+  }, [needsTooltip, showTooltip]);
+
   const contextValue = React.useMemo<SidebarContext>(
     () => ({
       state,
@@ -168,7 +187,7 @@ export function SidebarProvider({
 
   return (
     <SidebarContext.Provider value={contextValue}>
-      <TooltipProvider delayDuration={0}>
+      <SidebarTooltipContext.Provider value={LoadedSidebarTooltip}>
         <div
           data-slot="sidebar-wrapper"
           style={
@@ -186,7 +205,7 @@ export function SidebarProvider({
         >
           {children}
         </div>
-      </TooltipProvider>
+      </SidebarTooltipContext.Provider>
     </SidebarContext.Provider>
   );
 }
@@ -204,7 +223,12 @@ export function Sidebar({
   collapsible?: 'offcanvas' | 'icon' | 'none';
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
-  const t = useTranslations();
+  const { Component: SidebarSheet, show: showSheet } =
+    useLazyComponent(loadSheet);
+
+  React.useEffect(() => {
+    if (isMobile) showSheet();
+  }, [isMobile, openMobile, showSheet]);
 
   if (collapsible === 'none') {
     return (
@@ -222,23 +246,11 @@ export function Sidebar({
   }
 
   if (isMobile) {
-    return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-        <SheetHeader className="sr-only">
-          <SheetTitle>{t('sidebar.menu')}</SheetTitle>
-        </SheetHeader>
-        <SheetContent
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          showCloseButton={false}
-          className="h-dvh w-64 max-w-[85vw] gap-0 rounded-none border-s-0 border-e border-border/40 bg-background p-0 sm:max-w-[16rem] dark:border-border/60 dark:bg-card"
-          side={side}
-        >
-          <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
-      </Sheet>
-    );
+    return SidebarSheet ? (
+      <SidebarSheet open={openMobile} onOpenChange={setOpenMobile} side={side}>
+        {children}
+      </SidebarSheet>
+    ) : null;
   }
 
   return (
@@ -538,6 +550,7 @@ export function SidebarMenuButton({
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const Comp = asChild ? Slot : 'button';
   const { isMobile, state } = useSidebar();
+  const SidebarTooltip = React.useContext(SidebarTooltipContext);
   const isRtl = useIsRtl();
 
   const button = (
@@ -552,7 +565,7 @@ export function SidebarMenuButton({
     />
   );
 
-  if (!tooltip) {
+  if (!tooltip || !SidebarTooltip) {
     return button;
   }
 
@@ -563,15 +576,14 @@ export function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent
-        side={isRtl ? 'left' : 'right'}
-        align="center"
-        hidden={state !== 'collapsed' || isMobile}
-        {...tooltip}
-      />
-    </Tooltip>
+    <SidebarTooltip
+      trigger={button}
+      content={{
+        side: isRtl ? 'left' : 'right',
+        hidden: state !== 'collapsed' || isMobile,
+        ...tooltip,
+      }}
+    />
   );
 }
 

@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod/mini';
 
 export const registerSchema = z
@@ -21,3 +22,5 @@ export const registerSchema = z
   );
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const registerResolver = zodResolver(registerSchema);

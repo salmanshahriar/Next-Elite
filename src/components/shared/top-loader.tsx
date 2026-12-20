@@ -1,19 +1,12 @@
 'use client';
 
-import NextTopLoader from 'nextjs-toploader';
-import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+
+const NextTopLoader = dynamic(() => import('nextjs-toploader'), {
+  ssr: false,
+});
 
 export function TopLoader() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
-
   return (
     <NextTopLoader
       color="var(--primary)"

@@ -7,7 +7,7 @@ import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Button } from '@/components/ui/button';
 import type { AuthUser } from '@/features/auth/types';
 import { cn } from '@/libs/utils';
-import { Icon } from '@/components/icons/app-icons';
+import { ListIcon, XIcon } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -178,9 +178,9 @@ const Header = ({ user }: HeaderProps) => {
               aria-controls="mobile-nav"
             >
               {mobileMenuOpen ? (
-                <Icon name="close" className="h-5 w-5" />
+                <XIcon className="h-5 w-5" />
               ) : (
-                <Icon name="menu" className="h-5 w-5" />
+                <ListIcon className="h-5 w-5" />
               )}
             </Button>
           </div>

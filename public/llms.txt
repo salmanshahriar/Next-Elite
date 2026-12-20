@@ -1,6 +1,6 @@
 # Next Elite
 
-> Next Elite (v2.4.0) is an open source, MIT-licensed, frontend-first Next.js 16.4 starter kit for SaaS apps, admin panels, ERPs and dashboards. It ships authentication with role-based access control (Better Auth), six-language type-safe i18n with RTL, 50+ accessible UI components (shadcn/ui on Radix UI and Tailwind CSS v4), and per-page JavaScript budgets enforced in CI. It has no bundled database: it is built to consume your existing REST, GraphQL or BFF API.
+> Next Elite (v2.5.0) is an open source, MIT-licensed, frontend-first Next.js 16.5 starter kit for SaaS apps, admin panels, ERPs and dashboards. It ships authentication with role-based access control (Better Auth), six-language type-safe i18n with RTL, 50+ accessible UI components (shadcn/ui on Radix UI and Tailwind CSS v4), and per-page JavaScript budgets enforced in CI. It has no bundled database: it is built to consume your existing REST, GraphQL or BFF API.
 
 **Highlights**
 
@@ -14,12 +14,12 @@
 
 **Tech Stack** (exact versions from `package.json`)
 
-- **Core**: Next.js 16.4.6 (App Router, Turbopack), React 19.3.1, TypeScript 7.0.2, Node.js 22.18+.
+- **Core**: Next.js 16.5.3 (App Router, Turbopack), React 19.3.1, TypeScript 7.1.2, Node.js 22.18+.
 - **UI**: Tailwind CSS 4.3.5, shadcn/ui, Radix UI, CVA 0.7.1, Phosphor Icons 2.1.10, uPlot 1.6.32, Sonner 2.0.8.
-- **Auth & data**: Better Auth 1.7.22, TanStack Query 5.107.1, TanStack Table 9.3.1, React Hook Form 7.92.0, Zod 4.6.7, T3 Env 0.13.11.
-- **i18n**: next-intl 4.15.1 (English, Bengali, Arabic RTL, French, Spanish, Chinese).
-- **Observability**: Sentry 11.12.0, Vercel Analytics 2.0.1.
-- **Quality**: Oxlint 1.93.0, Oxfmt 0.78.0, Knip 6.45.1, Vitest 5.1.0, Playwright 1.65.0, Lefthook 2.2.2, Commitlint 21.2.4.
+- **Auth & data**: Better Auth 1.7.31, TanStack Query 5.108.9, TanStack Table 9.3.1, React Hook Form 7.94.0, Zod 4.6.7, T3 Env 0.13.11.
+- **i18n**: next-intl 4.17.4 (English, Bengali, Arabic RTL, French, Spanish, Chinese).
+- **Observability**: Sentry 11.28.0, Vercel Analytics 2.0.1.
+- **Quality**: Oxlint 1.98.0, Oxfmt 0.83.0, Knip 6.57.0, Vitest 5.1.2, Playwright 1.66.1, Lefthook 2.3.3, Commitlint 21.3.0.
 
 **Architecture**
 
@@ -50,7 +50,7 @@
 
 **Bundle Size**
 
-First-load JavaScript without demo code: 184 KB Brotli for `/`, 225 KB for `/login`, 228 KB for `/dashboard`, including about 112 KB for Next.js and React. CI checks typecheck, lint, Knip, unit tests, build and bundle budgets on every push, and a demo-removal check.
+First-load JavaScript without demo code: 168 KB Brotli for `/`, 184 KB for `/login`, 187 KB for `/dashboard`, including about 112 KB for Next.js and React. CI checks typecheck, lint, Knip, unit tests, build and bundle budgets on every push, and a demo-removal check.
 
 **When to Use**
 

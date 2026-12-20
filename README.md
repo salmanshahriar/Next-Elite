@@ -46,11 +46,11 @@ https://github.com/user-attachments/assets/519cc07b-7374-413f-b390-9a94f992b0f3
 
 **Highlights & Features:**
 
-- **Next.js 16.4 + React 19.3** - Fast App Router, Turbopack, and Server Actions
+- **Next.js 16.5 + React 19.3** - Fast App Router, Turbopack, and Server Actions
 - **TypeScript 7** - End-to-end type safety across components and routes
 - **Oxlint + Oxfmt** - Blazing-fast linting & formatting with Lefthook pre-commit hooks
 - **Next.js Best Practices** - Feature-based architecture and a standalone, multi-arch Docker build
-- **Lean & Fast by Default** - ~184 KB Brotli first load, lazy-loaded auth, charts & menus, and per-page JS budgets enforced in CI
+- **Lean & Fast by Default** - ~168 KB Brotli first load, lazy-loaded auth, validation, charts & menus, and per-page JS budgets enforced in CI
 - **AI Agent Ready** - `AGENTS.md` and a `project-standards` skill in `.agents/skills/` keep AI coding agents on the project's conventions
 - **Authentication & RBAC** - Email/Password & Google OAuth via BetterAuth with permission-based RBAC
 - **Auth & Dashboard Layouts** - Split-pane auth layout & role-based dashboard layout with fixed sidebar navigation
@@ -75,7 +75,7 @@ Set environment variables from `.env.example` in Vercel project settings.
 
 ### Frameworks & Core
 
-- **Next.js 16.4 (App Router)** - Fast, modern React framework with Turbopack.
+- **Next.js 16.5 (App Router)** - Fast, modern React framework with Turbopack.
 - **TypeScript 7** - End-to-end type safety for rock-solid refactoring and developer experience.
 - **Node.js 22.18+** - Built on the Node.js 22 LTS runtime.
 
@@ -130,9 +130,9 @@ First-load JS with Brotli (gzip in brackets), including ~112 KB br of Next.js + 
 
 | Page         | Size (after `npm run demo:remove`) |
 | ------------ | ---------------------------------- |
-| `/`          | 177 KB br (204 KB gz)              |
-| `/login`     | 207 KB br (238 KB gz)              |
-| `/dashboard` | 221 KB br (254 KB gz)              |
+| `/`          | 168 KB br (194 KB gz)              |
+| `/login`     | 184 KB br (211 KB gz)              |
+| `/dashboard` | 187 KB br (216 KB gz)              |
 
 <br/>
 
@@ -274,7 +274,7 @@ Every variable is documented in [`.env.example`](.env.example) and validated by 
   "domain": "https://yourdomain.com",
   "tagline": "Frontend-first, API-driven, batteries included.",
   "title": "Next Elite - Production-Ready SaaS Boilerplate",
-  "description": "Frontend-first Next.js 16.4 + React 19 boilerplate with i18n, RBAC and BetterAuth."
+  "description": "Frontend-first Next.js 16.5 + React 19 boilerplate with i18n, RBAC and BetterAuth."
 }
 ```
 
@@ -331,7 +331,7 @@ Every variable is documented in [`.env.example`](.env.example) and validated by 
 <details>
 <summary><b>CI/CD Pipeline</b></summary>
 
-- `.github/workflows/check.yml` - typecheck → lint → knip → unit tests → build → bundle size budget, on every push and PR. A second job runs `demo:remove` and the same checks.
+- `.github/workflows/check.yml` - typecheck → lint → knip → dependency audit → unit tests → build → bundle size budget, on every push and PR. A second job runs `demo:remove` and the same checks.
 - `.github/workflows/playwright.yml` - build → Playwright E2E (Chromium, production server).
 - `.github/dependabot.yml` - weekly npm and GitHub Actions update PRs.
 

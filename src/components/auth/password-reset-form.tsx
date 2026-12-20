@@ -6,26 +6,27 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { lazyResolver } from '@/libs/lazy-resolver';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import * as z from 'zod/mini';
+import type { PasswordResetInput } from '../../features/auth/schemas/password-reset';
 
-const schema = z.object({
-  email: z.email('Enter a valid email'),
-});
-
-type FormValues = z.infer<typeof schema>;
+const resolver = lazyResolver<PasswordResetInput>(
+  async () =>
+    (await import('../../features/auth/schemas/password-reset'))
+      .passwordResetResolver,
+);
 
 export default function PasswordResetForm() {
   const t = useTranslations('auth.passwordReset');
+  const tErrors = useTranslations('errors');
   const [submitted, setSubmitted] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const emailErrorId = useId();
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const form = useForm<PasswordResetInput>({
+    resolver,
     defaultValues: { email: '' },
   });
 
@@ -86,6 +87,12 @@ export default function PasswordResetForm() {
                 />
                 <InputError id={emailErrorId} message={emailError} />
               </div>
+
+              {form.formState.errors.root && (
+                <p className="text-sm text-destructive" role="alert">
+                  {tErrors('generic')}
+                </p>
+              )}
 
               <Button type="submit" loading={form.formState.isSubmitting}>
                 {t('submit')}

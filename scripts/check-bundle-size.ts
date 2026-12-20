@@ -7,14 +7,14 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 // Max Brotli-compressed JS per route (what Vercel/CDNs serve), excluding the
 // shared Next.js/React runtime. Lower these as the bundle shrinks.
 const BUDGETS_KB: Record<string, number> = {
-  '/': 109,
-  '/login': 100,
-  '/register': 100,
-  '/password-reset': 97,
-  '/dashboard': 114,
-  '/analytics': 114,
-  '/profile': 114,
-  '/settings': 114,
+  '/': 95,
+  '/login': 80,
+  '/register': 80,
+  '/password-reset': 80,
+  '/dashboard': 80,
+  '/analytics': 80,
+  '/profile': 80,
+  '/settings': 80,
 };
 const PROTECTED_ROUTES = new Set([
   '/dashboard',

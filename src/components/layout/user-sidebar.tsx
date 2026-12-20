@@ -6,15 +6,6 @@ import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { UserDropdown } from '@/components/shared/user-dropdown';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -33,11 +24,15 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useAuth } from '@/features/auth/hooks/auth-provider';
+import { useLazyComponent } from '@/hooks/use-lazy-component';
 import { Icon, type IconName } from '@/components/icons/app-icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+
+const loadLogoutDialog = async () =>
+  (await import('@/components/layout/logout-dialog')).LogoutDialog;
 
 interface NavItem {
   id: string;
@@ -54,6 +49,11 @@ export function UserSidebar() {
 
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const {
+    Component: LogoutDialog,
+    preload: preloadLogoutDialog,
+    show: showLogoutDialog,
+  } = useLazyComponent(loadLogoutDialog);
 
   useEffect(() => {
     setOpenMobile(false);
@@ -245,7 +245,10 @@ export function UserSidebar() {
             <SidebarMenuButton
               variant="destructive"
               tooltip={logoutLabel}
+              onPointerEnter={preloadLogoutDialog}
+              onFocus={preloadLogoutDialog}
               onClick={() => {
+                showLogoutDialog();
                 setLogoutDialogOpen(true);
                 onItemClick?.();
               }}
@@ -292,28 +295,13 @@ export function UserSidebar() {
 
       <Sidebar>{renderContent(() => setOpenMobile(false))}</Sidebar>
 
-      <Dialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('auth.logout.title')}</DialogTitle>
-            <DialogDescription>{t('auth.logout.confirm')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="mt-4 flex-row justify-end gap-2">
-            <DialogClose asChild>
-              <Button variant="outline" size="sm">
-                {t('common.cancel')}
-              </Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleConfirmLogout}
-            >
-              {t('common.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {LogoutDialog ? (
+        <LogoutDialog
+          open={logoutDialogOpen}
+          onOpenChange={setLogoutDialogOpen}
+          onConfirm={handleConfirmLogout}
+        />
+      ) : null}
     </>
   );
 }

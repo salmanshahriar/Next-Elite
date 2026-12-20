@@ -7,9 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
-import { GoogleIcon } from '@/components/icons';
+import { GoogleIcon } from '@/components/icons/google-icon';
 import { PasswordInput } from '@/components/ui/password-input';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { lazyResolver } from '@/libs/lazy-resolver';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -18,13 +18,15 @@ import { type DemoAccount } from '@/_demo(DELETE)/auth/accounts';
 import DemoCredentials from '@/_demo(DELETE)/auth/demo-credentials';
 import { signInWithDemoFallback } from '@/_demo(DELETE)/auth/sign-in';
 import { useAuth } from '../../features/auth/hooks/auth-provider';
-import {
-  loginSchema,
-  type LoginInput,
-} from '../../features/auth/schemas/login';
+import type { LoginInput } from '../../features/auth/schemas/login';
+
+const resolver = lazyResolver<LoginInput>(
+  async () => (await import('../../features/auth/schemas/login')).loginResolver,
+);
 
 const LoginForm = () => {
   const t = useTranslations('auth.login');
+  const tErrors = useTranslations('errors');
   const router = useRouter();
   const {
     signIn,
@@ -39,7 +41,7 @@ const LoginForm = () => {
   const passwordErrorId = useId();
 
   const form = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+    resolver,
     defaultValues: { email: '', password: '' },
   });
 
@@ -73,6 +75,8 @@ const LoginForm = () => {
 
   if (user) return null;
 
+  const formError =
+    serverError ?? (form.formState.errors.root ? tErrors('generic') : null);
   const emailError = form.formState.errors.email?.message;
   const passwordError = form.formState.errors.password?.message;
 
@@ -127,9 +131,9 @@ const LoginForm = () => {
                 <InputError id={passwordErrorId} message={passwordError} />
               </div>
 
-              {serverError && (
+              {formError && (
                 <p className="text-sm text-destructive" role="alert">
-                  {serverError}
+                  {formError}
                 </p>
               )}
 

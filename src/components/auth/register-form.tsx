@@ -8,19 +8,22 @@ import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { lazyResolver } from '@/libs/lazy-resolver';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../features/auth/hooks/auth-provider';
-import {
-  registerSchema,
-  type RegisterInput,
-} from '../../features/auth/schemas/register';
+import type { RegisterInput } from '../../features/auth/schemas/register';
+
+const resolver = lazyResolver<RegisterInput>(
+  async () =>
+    (await import('../../features/auth/schemas/register')).registerResolver,
+);
 
 const RegisterForm = () => {
   const t = useTranslations('auth.register');
+  const tErrors = useTranslations('errors');
   const tLogin = useTranslations('auth.login');
   const router = useRouter();
   const { signUp, user } = useAuth();
@@ -31,7 +34,7 @@ const RegisterForm = () => {
   const confirmErrorId = useId();
 
   const form = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
+    resolver,
     defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
@@ -53,6 +56,9 @@ const RegisterForm = () => {
   });
 
   if (user) return null;
+
+  const formError =
+    serverError ?? (form.formState.errors.root ? tErrors('generic') : null);
 
   const errors = form.formState.errors;
 
@@ -146,9 +152,9 @@ const RegisterForm = () => {
                 />
               </div>
 
-              {serverError && (
+              {formError && (
                 <p className="text-sm text-destructive" role="alert">
-                  {serverError}
+                  {formError}
                 </p>
               )}
 

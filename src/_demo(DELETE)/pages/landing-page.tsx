@@ -27,7 +27,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 const Calendar = dynamic(() =>
   import('@/components/ui/calendar').then((mod) => mod.Calendar),
@@ -450,14 +449,16 @@ const FooterSection = ({ githubStars }: { githubStars: string | null }) => {
   };
 
   const copyInstallCommands = async (): Promise<void> => {
+    const loadToast = async () => (await import('sonner')).toast;
     try {
       await navigator.clipboard.writeText(INSTALL_COMMANDS);
-      setCopied(true);
-      toast.success(t('footer.copiedToast'));
-      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error(t('footer.copyError'));
+      (await loadToast()).error(t('footer.copyError'));
+      return;
     }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+    (await loadToast()).success(t('footer.copiedToast'));
   };
 
   return (

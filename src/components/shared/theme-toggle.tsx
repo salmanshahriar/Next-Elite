@@ -1,6 +1,6 @@
 'use client';
 
-import { Icon } from '@/components/icons/app-icons';
+import { MoonIcon, SunIcon } from '@phosphor-icons/react';
 import { useTheme } from '@/components/shared/theme-provider';
 import { Switch } from '@/components/ui/switch';
 import { useTranslations } from 'next-intl';
@@ -59,16 +59,10 @@ export function ThemeToggle() {
       className="border-border bg-muted shadow-none transition-colors hover:border-primary/30 data-[state=checked]:bg-muted data-[state=unchecked]:bg-muted dark:data-[state=unchecked]:bg-muted"
       thumbClassName="bg-background shadow-xs dark:data-[state=checked]:bg-background dark:data-[state=unchecked]:bg-background"
       checkedIcon={
-        <Icon
-          name="moon"
-          className="size-3 text-primary motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:zoom-in"
-        />
+        <MoonIcon className="size-3 text-primary motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:zoom-in" />
       }
       uncheckedIcon={
-        <Icon
-          name="sun"
-          className="size-3 text-warning motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:zoom-in"
-        />
+        <SunIcon className="size-3 text-warning motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:zoom-in" />
       }
     />
   );
